@@ -1,0 +1,443 @@
+---
+import "../styles/global.scss";
+import ChevronLeftIcon from "../components/icons/ChevronLeftIcon.astro";
+import GlobeIcon from "../components/icons/GlobeIcon.astro";
+import SendIcon from "../components/icons/SendIcon.astro";
+import InstagramIcon from "../components/icons/InstagramIcon.astro";
+import ShareIcon from "../components/icons/ShareIcon.astro";
+import DownloadIcon from "../components/icons/DownloadIcon.astro";
+
+export async function getStaticPaths() {
+  const faModules = import.meta.glob("../data/*.md", { eager: true });
+  const arModules = import.meta.glob("../data/ar/*.md", { eager: true });
+  const enModules = import.meta.glob("../data/en/*.md", { eager: true });
+  const urModules = import.meta.glob("../data/ur/*.md", { eager: true });
+
+  function mapBySlug(mods: Record<string, any>) {
+    const out: Record<string, any> = {};
+    for (const mod of Object.values(mods)) {
+      const m = mod as any;
+      if (m?.frontmatter?.slug) {
+        out[String(m.frontmatter.slug)] = m;
+      }
+    }
+    return out;
+  }
+
+  const arBySlug = mapBySlug(arModules);
+  const enBySlug = mapBySlug(enModules);
+  const urBySlug = mapBySlug(urModules);
+
+  return Object.values(faModules)
+    .filter((mod: any) => mod?.frontmatter?.slug)
+    .map((faMod: any) => {
+      const slug = String(faMod.frontmatter.slug);
+      return {
+        params: { slug },
+        props: {
+          faProject: faMod,
+          arProject: arBySlug[slug] || faMod,
+          enProject: enBySlug[slug] || faMod,
+          urProject: urBySlug[slug] || faMod,
+        },
+      };
+    });
+}
+
+const { faProject, arProject, enProject, urProject } = Astro.props;
+
+const faFront = faProject.frontmatter || {};
+const arFront = arProject.frontmatter || {};
+const enFront = enProject.frontmatter || {};
+const urFront = urProject.frontmatter || {};
+
+const FaContent = faProject.Content;
+const ArContent = arProject.Content;
+const EnContent = enProject.Content;
+const UrContent = urProject.Content;
+
+const nameFa = String(faFront.name || "");
+const nameAr = String(arFront.name || faFront.nameAr || nameFa);
+const nameEn = String(enFront.name || faFront.nameEn || nameFa);
+const nameUr = String(urFront.name || faFront.nameUr || nameFa);
+
+const taglineFa = String(faFront.tagline || "");
+const taglineAr = String(arFront.tagline || taglineFa);
+const taglineEn = String(enFront.tagline || taglineFa);
+const taglineUr = String(urFront.tagline || taglineFa);
+
+function pickFirstPdf(front: any, fallbackFront: any) {
+  const list = Array.isArray(front?.pdfs) ? front.pdfs.filter((f: any) => f?.file) : [];
+  if (list.length > 0) return list[0];
+  const fb = Array.isArray(fallbackFront?.pdfs) ? fallbackFront.pdfs.filter((f: any) => f?.file) : [];
+  return fb[0] || null;
+}
+
+const pdfFa = pickFirstPdf(faFront, faFront);
+const pdfAr = pickFirstPdf(arFront, pdfFa ? { pdfs: [pdfFa] } : faFront);
+const pdfEn = pickFirstPdf(enFront, pdfFa ? { pdfs: [pdfFa] } : faFront);
+const pdfUr = pickFirstPdf(urFront, pdfFa ? { pdfs: [pdfFa] } : faFront);
+const hasPdfs = Boolean(pdfFa || pdfAr || pdfEn || pdfUr);
+const defaultPdfFile = pdfFa?.file || pdfAr?.file || pdfEn?.file || pdfUr?.file || "";
+
+const links = urFront.links || enFront.links || arFront.links || faFront.links || {};
+
+function formatIntro(raw: unknown): string {
+  if (!raw) return "";
+  return String(raw)
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => l.trim())
+    .join("\n");
+}
+
+const introFa = formatIntro(faFront.intro);
+const introAr = formatIntro(arFront.intro) || introFa;
+const introEn = formatIntro(enFront.intro) || introFa;
+const introUr = formatIntro(urFront.intro) || introFa;
+---
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="pageTitle" data-fa={nameFa} data-ar={nameAr} data-en={nameEn} data-ur={nameUr}>
+      {nameFa}
+    </title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;900&family=Vazirmatn:wght@300;400;500;700&family=Cairo:wght@400;600;700;900&family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="project-page">
+      <div class="project-card">
+        <div class="project-toolbar">
+          <a
+            href="/"
+            class="back-link"
+            data-tooltip="صفحه اصلی"
+            data-tooltip-fa="صفحه اصلی"
+            data-tooltip-ar="الرئيسية"
+            data-tooltip-en="Home"
+            data-tooltip-ur="صفحہ اول"
+          >
+            <ChevronLeftIcon class="back-icon" />
+            <span data-fa="بازگشت" data-ar="رجوع" data-en="Back" data-ur="واپس">بازگشت</span>
+          </a>
+          <div class="toolbar-actions">
+            <button
+              class="toolbar-btn"
+              id="fontSizeBtn"
+              type="button"
+              data-tooltip="تغییر اندازه متن"
+              data-tooltip-fa="تغییر اندازه متن"
+              data-tooltip-ar="تغيير حجم النص"
+              data-tooltip-en="Font Size"
+              data-tooltip-ur="متن کا سائز"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.06,18.87c0,.21-.11.31-.33.31h-2.7c-.1,0-.19-.03-.25-.1s-.11-.15-.14-.25l-.7-3.17h-3.96l-.7,3.17c-.03.1-.07.19-.14.25-.06.06-.15.1-.25.1H1.2c-.22,0-.33-.1-.33-.31,0-.01,0-.03,0-.04,0-.01,0-.03,0-.06L3.77,6.79c.12-.46.28-.84.5-1.12s.47-.5.76-.65c.29-.15.6-.25.94-.3.33-.05.67-.08,1-.08s.67.03,1,.08.64.15.93.3c.29.15.54.36.76.65.22.28.39.66.5,1.12l2.88,11.98s0,.05,0,.06c0,.01,0,.03,0,.04ZM7.23,7.68c-.03-.1-.05-.18-.08-.22s-.08-.07-.17-.07c-.14,0-.23.1-.27.29l-1.18,5.33h2.88l-1.18-5.33Z"/><path fill="currentColor" d="M23.13,18.79c0,.1-.04.19-.12.27s-.17.12-.27.12h-2.16c-.1,0-.19-.04-.27-.12-.08-.08-.12-.17-.12-.27v-.31c-.37.27-.77.48-1.19.64-.42.15-.92.23-1.5.23-.43,0-.83-.06-1.23-.16-.39-.11-.74-.29-1.05-.55s-.56-.6-.74-1.02c-.19-.42-.28-.95-.28-1.58v-.17c0-1.13.38-1.96,1.13-2.48.75-.52,1.96-.78,3.62-.78h1.04v-.7c0-.55-.13-.91-.39-1.08-.26-.17-.61-.25-1.06-.25-.31,0-.62,0-.94.01-.32,0-.62.02-.91.03-.29.01-.55.03-.78.05-.23.02-.42.04-.58.05h-.1c-.1,0-.19-.03-.25-.08s-.1-.14-.1-.27v-1.56c0-.22.12-.36.37-.43.36-.09.85-.18,1.46-.27.61-.09,1.24-.14,1.88-.14.69,0,1.32.07,1.88.22s1.03.38,1.42.7c.39.32.69.72.9,1.22.21.5.32,1.1.32,1.81v6.9ZM20.06,14.44h-1.1c-.33,0-.61.03-.83.09s-.39.14-.52.26c-.13.12-.22.26-.27.44s-.08.39-.08.62v.17c0,.41.1.68.3.79.2.12.51.17.92.17.3,0,.58-.04.84-.13.26-.08.51-.18.74-.3v-2.13Z"/></svg>
+            </button>
+            <button
+              class="toolbar-btn"
+              id="printBtn"
+              type="button"
+              data-tooltip="پرینت صفحه"
+              data-tooltip-fa="پرینت صفحه"
+              data-tooltip-ar="طباعة الصفحة"
+              data-tooltip-en="Print Page"
+              data-tooltip-ur="صفحہ پرنٹ کریں"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <header class="project-header">
+          <h1 data-fa={nameFa} data-ar={nameAr} data-en={nameEn} data-ur={nameUr}>{nameFa}</h1>
+          {(taglineFa || taglineAr || taglineEn || taglineUr) && (
+            <p
+              class="project-tagline"
+              data-fa={taglineFa}
+              data-ar={taglineAr}
+              data-en={taglineEn}
+              data-ur={taglineUr}
+            >{taglineFa || taglineAr || taglineEn || taglineUr}</p>
+          )}
+        </header>
+
+        <div class="project-content" id={`${faFront.slug}-content`}>
+          <div class="project-lang-block" data-lang="fa">
+            {FaContent && <FaContent />}
+          </div>
+          <div class="project-lang-block" data-lang="ar" style="display:none;">
+            {ArContent && <ArContent />}
+          </div>
+          <div class="project-lang-block" data-lang="en" style="display:none;">
+            {EnContent && <EnContent />}
+          </div>
+          <div class="project-lang-block" data-lang="ur" style="display:none;">
+            {UrContent && <UrContent />}
+          </div>
+        </div>
+
+        {hasPdfs && (
+          <div class="project-download">
+            <div class="download-info">
+              <h4
+                data-fa="دانلود فایل پروژه"
+                data-ar="تحميل ملف المشروع"
+                data-en="Download Project File"
+                data-ur="منصوبے کی فائل ڈاؤن لوڈ کریں"
+              >دانلود فایل پروژه</h4>
+              <p
+                data-fa={`فایل معرفی «${nameFa}» را دانلود کنید.`}
+                data-ar={`حمّل ملف التعريف بـ «${nameAr}».`}
+                data-en={`Download the overview file for "${nameEn}".`}
+                data-ur={`«${nameUr}» کی تعارفی فائل ڈاؤن لوڈ کریں۔`}
+              >
+                فایل معرفی «{nameFa}» را دانلود کنید.
+              </p>
+            </div>
+            <a
+              id="pdfDownloadLink"
+              href={defaultPdfFile}
+              data-href-fa={pdfFa?.file || defaultPdfFile}
+              data-href-ar={pdfAr?.file || defaultPdfFile}
+              data-href-en={pdfEn?.file || defaultPdfFile}
+              data-href-ur={pdfUr?.file || defaultPdfFile}
+              download
+              class="download-btn"
+            >
+              <DownloadIcon class="download-icon" />
+              <span
+                data-fa="دانلود (PDF)"
+                data-ar="تحميل (PDF)"
+                data-en="Download (PDF)"
+                data-ur="ڈاؤن لوڈ (PDF)"
+              >دانلود (PDF)</span>
+            </a>
+          </div>
+        )}
+
+        <div class="project-links">
+          {links?.site && (
+            <a
+              href={links.site}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+              data-tooltip="وبسایت پروژه"
+              data-tooltip-fa="وبسایت پروژه"
+              data-tooltip-ar="موقع المشروع"
+              data-tooltip-en="Project Website"
+              data-tooltip-ur="منصوبے کی ویب سائٹ"
+            >
+              <GlobeIcon class="pl-icon" />
+            </a>
+          )}
+          {links?.telegram && (
+            <a
+              href={links.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+              data-tooltip="کانال تلگرام"
+              data-tooltip-fa="کانال تلگرام"
+              data-tooltip-ar="قناة تيليجرام"
+              data-tooltip-en="Telegram Channel"
+              data-tooltip-ur="ٹیلیگرام چینل"
+            >
+              <SendIcon class="pl-icon" />
+            </a>
+          )}
+          {links?.instagram && (
+            <a
+              href={links.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+              data-tooltip="اینستاگرام"
+              data-tooltip-fa="اینستاگرام"
+              data-tooltip-ar="إنستغرام"
+              data-tooltip-en="Instagram"
+              data-tooltip-ur="انسٹاگرام"
+            >
+              <InstagramIcon class="pl-icon" />
+            </a>
+          )}
+        </div>
+
+        <div class="project-actions">
+          <button
+            class="action-btn"
+            id="shareBtn"
+            type="button"
+            data-intro-fa={introFa}
+            data-intro-ar={introAr}
+            data-intro-en={introEn}
+            data-intro-ur={introUr}
+          >
+            <ShareIcon class="action-icon" />
+            <span
+              data-fa="اشتراک‌گذاری"
+              data-ar="مشاركة"
+              data-en="Share"
+              data-ur="شیئر کریں"
+            >اشتراک‌گذاری</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="scroll-top-btn" id="scrollTopBtn" type="button" aria-label="پرش به بالا">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19V5"/>
+          <polyline points="5 12 12 5 19 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <script is:inline>
+      (function () {
+        document.body.classList.add("dark");
+        if (window.innerWidth <= 640) {
+          document.body.style.overflow = "hidden";
+          document.documentElement.style.overflow = "hidden";
+        }
+
+        const VALID_LANGS = ["fa", "ar", "en", "ur"];
+        function getActiveLang() {
+          try {
+            const saved = localStorage.getItem("mohajer_lang");
+            return VALID_LANGS.includes(saved) ? saved : "fa";
+          } catch {
+            return "fa";
+          }
+        }
+
+        const currentLang = getActiveLang();
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+
+        const titleEl = document.getElementById("pageTitle");
+        if (titleEl) {
+          titleEl.textContent = titleEl.getAttribute(`data-${currentLang}`) || titleEl.getAttribute("data-fa") || titleEl.textContent;
+        }
+
+        document.querySelectorAll(".project-lang-block").forEach((block) => {
+          block.style.display = block.getAttribute("data-lang") === currentLang ? "" : "none";
+        });
+
+        document.querySelectorAll("[data-fa]").forEach((el) => {
+          if (el.id === "pageTitle") return;
+          const val = el.getAttribute(`data-${currentLang}`) || el.getAttribute("data-fa");
+          if (val !== null && val !== "") {
+            el.textContent = val;
+          }
+        });
+
+        document.querySelectorAll("[data-tooltip-fa]").forEach((el) => {
+          const tip = el.getAttribute(`data-tooltip-${currentLang}`) || el.getAttribute("data-tooltip-fa");
+          if (tip) {
+            el.setAttribute("data-tooltip", tip);
+          }
+        });
+
+        const pdfLink = document.getElementById("pdfDownloadLink");
+        if (pdfLink) {
+          const nextHref = pdfLink.getAttribute(`data-href-${currentLang}`) || pdfLink.getAttribute("data-href-fa");
+          if (nextHref) pdfLink.setAttribute("href", nextHref);
+        }
+
+        document.getElementById("shareBtn")?.addEventListener("click", async function () {
+          const intro = (this.getAttribute(`data-intro-${currentLang}`) || this.getAttribute("data-intro-fa") || "")
+            .replace(/\\n/g, "\n")
+            .replace(/^#(.+)$/gm, "*$1*");
+          const url = window.location.href;
+
+          const footerMap = {
+            fa: "برای دیدن ادامه به لینک زیر مراجعه کنید:",
+            ar: "للاطلاع على المزيد تفضل عبر الرابط التالي:",
+            en: "Read more at the link below:",
+            ur: "مزید کے لیے نیچے دیے گئے لنک پر جائیں:",
+          };
+          const copiedMap = {
+            fa: "کپی شد!",
+            ar: "تم النسخ!",
+            en: "Copied!",
+            ur: "کاپی ہو گیا!",
+          };
+          const defaultShareMap = {
+            fa: "اشتراک‌گذاری",
+            ar: "مشاركة",
+            en: "Share",
+            ur: "شیئر کریں",
+          };
+
+          const shareText = intro
+            ? `${intro}\n\n${footerMap[currentLang] || footerMap.fa}\n${url}`
+            : url;
+          const span = this.querySelector("span");
+
+          if (navigator.share) {
+            try {
+              await navigator.share({ text: shareText });
+              return;
+            } catch {}
+          }
+
+          try {
+            await navigator.clipboard.writeText(shareText);
+            if (span) {
+              span.textContent = copiedMap[currentLang] || copiedMap.fa;
+              setTimeout(() => {
+                span.textContent = defaultShareMap[currentLang] || defaultShareMap.fa;
+              }, 2000);
+            }
+          } catch {}
+        });
+
+        const fontSizes = [0.85, 1, 1.15, 1.3, 1.4];
+        let fontIdx = 1;
+        const headingSizes = [1.1, 1.3, 1.5, 1.7, 1.9];
+
+        document.getElementById("fontSizeBtn")?.addEventListener("click", () => {
+          fontIdx = (fontIdx + 1) % fontSizes.length;
+          const el = document.querySelector(".project-content");
+          if (el) el.style.fontSize = `${fontSizes[fontIdx]}rem`;
+
+          document.querySelectorAll(".project-content h2").forEach((h) => {
+            h.style.fontSize = `${headingSizes[fontIdx]}rem`;
+          });
+          document.querySelectorAll(".project-content h3").forEach((h) => {
+            h.style.fontSize = `${headingSizes[fontIdx] - 0.2}rem`;
+          });
+        });
+
+        document.getElementById("printBtn")?.addEventListener("click", () => {
+          window.print();
+        });
+
+        const scrollTopBtn = document.getElementById("scrollTopBtn");
+        const projectCard = document.querySelector(".project-card");
+        const isMobile = window.innerWidth <= 640;
+
+        if (scrollTopBtn && projectCard) {
+          projectCard.addEventListener("scroll", () => {
+            const threshold = isMobile ? 10 : 300;
+            if (projectCard.scrollTop > threshold) {
+              scrollTopBtn.classList.add("visible");
+            } else {
+              scrollTopBtn.classList.remove("visible");
+            }
+          });
+
+          scrollTopBtn.addEventListener("click", () => {
+            projectCard.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

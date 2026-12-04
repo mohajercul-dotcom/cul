@@ -1,0 +1,201 @@
+---
+---
+
+<div class="lang-picker">
+  <button
+    class="icon-circle"
+    id="langBtn"
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="انتخاب زبان"
+    data-tooltip="انتخاب زبان"
+    data-tooltip-fa="انتخاب زبان"
+    data-tooltip-ar="اختر اللغة"
+    data-tooltip-en="Select Language"
+    data-tooltip-ur="زبان منتخب کریں"
+  >
+    <img src="/icons/language.svg" alt="" class="icon-svg" />
+  </button>
+
+  <div class="lang-popover" id="langPopover" role="menu">
+    <button type="button" class="lang-option" data-select-lang="fa" role="menuitem">
+      <span>فارسی</span>
+      <span class="lang-check">✓</span>
+    </button>
+    <button type="button" class="lang-option" data-select-lang="ar" role="menuitem">
+      <span>العربية</span>
+      <span class="lang-check">✓</span>
+    </button>
+    <button type="button" class="lang-option" data-select-lang="en" role="menuitem">
+      <span>English</span>
+      <span class="lang-check">✓</span>
+    </button>
+    <button type="button" class="lang-option" data-select-lang="ur" role="menuitem">
+      <span>اردو</span>
+      <span class="lang-check">✓</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  :global(.menu-circles) {
+    overflow: visible !important;
+  }
+
+  .lang-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 250;
+  }
+
+  #langBtn {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.24s ease;
+  }
+
+  #langBtn:active {
+    transform: scale(0.9);
+  }
+
+  #langBtn[aria-expanded="true"]::before,
+  #langBtn[aria-expanded="true"]::after {
+    display: none !important;
+  }
+
+  #langBtn.is-tapping .icon-svg {
+    animation: langIconPulse 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes langIconPulse {
+    0% { transform: scale(1) rotate(0deg); }
+    45% { transform: scale(0.84) rotate(-14deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .lang-popover {
+    --popover-gap: 16px;
+    --shift-x: 0px;
+    --arrow-offset: 50%;
+    position: fixed;
+    top: 64px;
+    left: 24px;
+    width: max-content;
+    min-width: 152px;
+    max-width: calc(100vw - (var(--popover-gap) * 2));
+    padding: 6px;
+    border-radius: 14px;
+    background: linear-gradient(165deg, #1b1d24 0%, #12141a 100%);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    box-shadow:
+      0 16px 36px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 900;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.95);
+    transform-origin: top center;
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.22s ease;
+  }
+
+  .lang-popover::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: var(--arrow-offset, 50%);
+    width: 10px;
+    height: 10px;
+    background: #1b1d24;
+    border-top: 1px solid rgba(212, 175, 55, 0.28);
+    border-left: 1px solid rgba(212, 175, 55, 0.28);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .lang-popover.is-above::before {
+    top: auto;
+    bottom: -6px;
+    border-top: none;
+    border-left: none;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    border-right: 1px solid rgba(212, 175, 55, 0.28);
+  }
+
+  .lang-popover.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .lang-option {
+    position: relative;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #e6e8ee;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-family: "Vazirmatn", "Cairo", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+
+  .lang-popover.open .lang-option {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .lang-popover.open .lang-option:nth-child(1) { transition-delay: 0.03s; }
+  .lang-popover.open .lang-option:nth-child(2) { transition-delay: 0.06s; }
+  .lang-popover.open .lang-option:nth-child(3) { transition-delay: 0.09s; }
+  .lang-popover.open .lang-option:nth-child(4) { transition-delay: 0.12s; }
+
+  .lang-option:hover {
+    background: rgba(212, 175, 55, 0.12);
+    color: #fff6dc;
+    border-color: rgba(212, 175, 55, 0.22);
+  }
+
+  .lang-option:active { transform: scale(0.97); }
+
+  .lang-option.active {
+    background: rgba(212, 175, 55, 0.18);
+    color: #f5d77f;
+    border-color: rgba(212, 175, 55, 0.42);
+    font-weight: 700;
+  }
+
+  .lang-check {
+    font-size: 12px;
+    opacity: 0;
+    color: #f5d77f;
+    transform: scale(0.7);
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lang-option.active .lang-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import { statuses } from "../data/stats.json";
+
+export interface Props {
+  name: string;
+  nameAr?: string;
+  nameEn?: string;
+  nameUr?: string;
+  desc?: string;
+  descAr?: string;
+  index: number;
+  img?: string;
+  logo?: string;
+  pastel?: string;
+  status: "completed" | "in-progress" | "queued";
+  compact?: boolean;
+}
+
+const {
+  name,
+  nameAr,
+  nameEn,
+  nameUr,
+  index,
+  img,
+  logo,
+  pastel,
+  status,
+  compact = false,
+} = Astro.props;
+
+const isPastel = pastel !== undefined;
+const style = isPastel
+  ? `--i: ${index + 1}; --card-idx: ${index + 1}; --pastel: ${pastel}`
+  : `--i: ${index + 1}; --card-idx: ${index + 1}; --img: url(${img})`;
+
+const s = statuses[status] as {
+  label: string;
+  labelAr?: string;
+  labelEn?: string;
+  labelUr?: string;
+  color: string;
+};
+const dotColor = s.color;
+const labelFa = s.label;
+const labelAr = s.labelAr || s.label;
+const labelEn = s.labelEn || s.label;
+const labelUr = s.labelUr || s.label;
+const dotStyle = `background:${dotColor};box-shadow:0 0 0 2px rgba(255,255,255,0.25),0 2px 8px rgba(0,0,0,0.35)`;
+
+const titleAr = nameAr || name;
+const titleEn = nameEn || name;
+const titleUr = nameUr || name;
+---
+
+<article class="card card-project" class:list={{ "card-pastel": isPastel, "card-compact": compact }} {style}>
+  <span
+    class="card-status-dot"
+    style={dotStyle}
+    data-tooltip={labelFa}
+    data-tooltip-fa={labelFa}
+    data-tooltip-ar={labelAr}
+    data-tooltip-en={labelEn}
+    data-tooltip-ur={labelUr}
+    aria-label={labelFa}
+  ></span>
+  {isPastel ? (
+    <>
+      <div class="card-bg-pastel"></div>
+      <div class="card-overlay"></div>
+      <div class="card-section card-section-top">
+        {logo && <div class="card-logo"><img src={logo} alt={name} /></div>}
+      </div>
+      <div class="card-section card-section-btm">
+        <div class="card-body">
+          <h3 data-fa={name} data-ar={titleAr} data-en={titleEn} data-ur={titleUr}>{name}</h3>
+        </div>
+      </div>
+    </>
+  ) : (
+    <>
+      <div class="card-bg"></div>
+      {logo && <div class="card-logo card-logo-icon"><img src={logo} alt={name} /></div>}
+      <div class="card-overlay"></div>
+      <div class="card-body">
+        <h3 data-fa={name} data-ar={titleAr} data-en={titleEn} data-ur={titleUr}>{name}</h3>
+      </div>
+    </>
+  )}
+</article>

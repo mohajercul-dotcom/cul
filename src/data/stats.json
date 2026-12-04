@@ -1,0 +1,41 @@
+{
+  "stats": {
+    "completed": 2,
+    "inProgress": 2,
+    "queued": 12,
+    "activePercent": 67,
+    "ideasCount": 12,
+    "ideaCategoriesCount": 4
+  },
+  "descriptions": {},
+  "statuses": {
+    "completed": {
+      "label": "تکمیل شده",
+      "labelAr": "مكتمل",
+      "labelEn": "Completed",
+      "labelUr": "مکمل",
+      "color": "#2ecc71"
+    },
+    "in-progress": {
+      "label": "در دست ساخت",
+      "labelAr": "قيد التطوير",
+      "labelEn": "In Progress",
+      "labelUr": "زیر تکمیل",
+      "color": "#f39c12"
+    },
+    "queued": {
+      "label": "در نوبت",
+      "labelAr": "في قائمة الانتظار",
+      "labelEn": "Queued",
+      "labelUr": "قطار میں",
+      "color": "#95a5a6"
+    },
+    "active": {
+      "label": "پروژه فعال",
+      "labelAr": "مشاريع نشطة",
+      "labelEn": "Active Projects",
+      "labelUr": "فعال منصوبے",
+      "color": "#3498db"
+    }
+  }
+}

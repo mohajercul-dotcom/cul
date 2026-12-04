@@ -1,0 +1,30 @@
+---
+export async function getStaticPaths() {
+  const faModules = import.meta.glob("../../data/*.md", { eager: true });
+  return Object.values(faModules)
+    .filter((m: any) => m?.frontmatter?.slug)
+    .map((m: any) => ({
+      params: { slug: String(m.frontmatter.slug) },
+      props: { slug: String(m.frontmatter.slug) },
+    }));
+}
+
+const { slug } = Astro.props;
+const targetUrl = `/${slug}`;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+    <title>Mohajer</title>
+    <script define:vars={{ targetUrl }}>
+      try {
+        localStorage.setItem("mohajer_lang", "en");
+      } catch {}
+      window.location.replace(targetUrl);
+    </script>
+  </head>
+  <body></body>
+</html>

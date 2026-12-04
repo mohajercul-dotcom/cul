@@ -1,0 +1,23 @@
+src/
+├── content/
+│   ├── projects/
+│   │   ├── sahaba.md            # یا فیلدهای name/nameAr یا فایل‌های جدا fa/ar
+│   │   └── ...
+│   └── ideas/
+│       ├── fa/
+│       │   ├── idea-001.md
+│       │   └── ... (تا صدها ایده)
+│       └── ar/
+│           ├── idea-001.md
+│           └── ... (معادل عربی هر ایده)
+├── layouts/
+│   └── DetailLayout.astro       # اسکلت مشترک صفحات پروژه و ایده (فونت وزیر متن، دکمه تغییر زبان، اشتراک‌گذاری، پرینت)
+└── pages/
+    ├── index.astro
+    ├── ideas.astro
+    ├── ideas/[slug].astro
+    ├── [slug].astro
+    └── ar/
+        ├── ideas.astro
+        ├── ideas/[slug].astro
+        └── [slug].astro

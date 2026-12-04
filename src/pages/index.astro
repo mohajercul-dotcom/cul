@@ -1,0 +1,753 @@
+---
+import "../styles/global.scss";
+import ProjectCard from "../components/ProjectCard.astro";
+import BrandLogo from "../components/BrandLogo.astro";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+
+import MailIcon from "../components/icons/MailIcon.astro";
+import SendIcon from "../components/icons/SendIcon.astro";
+import PersonIcon from "../components/icons/PersonIcon.astro";
+import ChevronLeftIcon from "../components/icons/ChevronLeftIcon.astro";
+
+import data from "../data/stats.json";
+import aboutFaRaw from "../data/about.md?raw";
+import aboutArRaw from "../data/about-ar.md?raw";
+import aboutEnRaw from "../data/about-en.md?raw";
+import aboutUrRaw from "../data/about-ur.md?raw";
+import { homeMeta, descriptionsAr, formatMarkdownParagraphs } from "../data/i18n-home";
+
+const statsData = data?.stats || { completed: 0, inProgress: 0, queued: 0, ideasCount: 0, ideaCategoriesCount: 0 };
+const statuses = data?.statuses || {};
+const descriptions = data?.descriptions || {};
+
+const faModules = import.meta.glob("../data/*.md", { eager: true });
+const arModules = import.meta.glob("../data/ar/*.md", { eager: true });
+const enModules = import.meta.glob("../data/en/*.md", { eager: true });
+const urModules = import.meta.glob("../data/ur/*.md", { eager: true });
+
+function indexBySlug(modulesObj: Record<string, any>) {
+  const map: Record<string, any> = {};
+  for (const mod of Object.values(modulesObj)) {
+    const m = mod as any;
+    if (m?.frontmatter?.slug) {
+      map[String(m.frontmatter.slug)] = m;
+    }
+  }
+  return map;
+}
+
+const arBySlug = indexBySlug(arModules);
+const enBySlug = indexBySlug(enModules);
+const urBySlug = indexBySlug(urModules);
+
+const validStatuses = ["completed", "in-progress", "queued"] as const;
+type ProjectStatus = (typeof validStatuses)[number];
+
+function normalizeStatus(raw: unknown): ProjectStatus {
+  if (raw === "completed" || raw === "in-progress" || raw === "queued") {
+    return raw;
+  }
+  return "queued";
+}
+
+const projects = Object.values(faModules)
+  .map((mod: any) => mod)
+  .filter((m: any) => m?.frontmatter?.slug && m?.frontmatter?.name)
+  .map((p: any) => {
+    const slug = String(p.frontmatter.slug);
+    const arMod = arBySlug[slug];
+    const enMod = enBySlug[slug];
+    const urMod = urBySlug[slug];
+
+    const nameFa = String(p.frontmatter.name);
+    const nameAr = String(arMod?.frontmatter?.name || p.frontmatter.nameAr || nameFa);
+    const nameEn = String(enMod?.frontmatter?.name || p.frontmatter.nameEn || nameFa);
+    const nameUr = String(urMod?.frontmatter?.name || p.frontmatter.nameUr || nameFa);
+    const status = normalizeStatus(p.frontmatter.status);
+
+    return {
+      name: nameFa,
+      nameAr,
+      nameEn,
+      nameUr,
+      slug,
+      order: typeof p.frontmatter.order === "number" ? p.frontmatter.order : 999,
+      desc: descriptions[slug] || "",
+      descAr: descriptionsAr[slug] || descriptions[slug] || "",
+      img: p.frontmatter.img,
+      logo: p.frontmatter.logo,
+      pastel: p.frontmatter.pastel,
+      status,
+    };
+  })
+  .sort((a, b) => {
+    const priority: Record<ProjectStatus, number> = { "in-progress": 0, completed: 1, queued: 2 };
+    const pa = priority[a.status] ?? 3;
+    const pb = priority[b.status] ?? 3;
+    if (pa !== pb) return pa - pb;
+    return a.order - b.order;
+  });
+
+const paragraphsFa = formatMarkdownParagraphs(aboutFaRaw || "");
+const paragraphsAr = formatMarkdownParagraphs(aboutArRaw || "");
+const paragraphsEn = formatMarkdownParagraphs(aboutEnRaw || aboutFaRaw || "");
+const paragraphsUr = formatMarkdownParagraphs(aboutUrRaw || aboutFaRaw || "");
+
+const completed = Number(statsData.completed) || 0;
+const inProgress = Number(statsData.inProgress) || 0;
+const queued = Number(statsData.queued) || 0;
+const ideasCount = Number(statsData.ideasCount) || 0;
+const ideaCategoriesCount = Number(statsData.ideaCategoriesCount) || 0;
+const totalProjects = completed + inProgress + queued;
+
+const faNum = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[parseInt(d, 10)]);
+const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[parseInt(d, 10)]);
+const enNum = (n: number) => String(n);
+const urNum = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[parseInt(d, 10)]);
+
+const completedColor = statuses.completed?.color || "#2ecc71";
+const inProgressColor = statuses["in-progress"]?.color || "#f39c12";
+const queuedColor = statuses.queued?.color || "#95a5a6";
+const totalColor = statuses.active?.color || "#e87a6a";
+---
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title
+      id="pageTitle"
+      data-fa={homeMeta.fa.title}
+      data-ar={homeMeta.ar.title}
+      data-en={homeMeta.en.title}
+      data-ur={homeMeta.ur.title}
+    >{homeMeta.fa.title}</title>
+    <meta
+      id="pageDesc"
+      name="description"
+      data-fa={homeMeta.fa.description}
+      data-ar={homeMeta.ar.description}
+      data-en={homeMeta.en.description}
+      data-ur={homeMeta.ur.description}
+      content={homeMeta.fa.description}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;900&family=Vazirmatn:wght@300;400;500;700&family=Cairo:wght@400;600;700;900&family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="page">
+      <main class="content">
+        <div class="col-brand">
+          <div class="logo-wrap">
+            <BrandLogo class="logo-svg" />
+            <div class="brand-label">M O H A J E R</div>
+          </div>
+
+          <div class="about" id="aboutContainer">
+            <div class="about-lang-block" data-lang="fa">
+              {paragraphsFa.map((p) => <p set:html={p} />)}
+            </div>
+            <div class="about-lang-block" data-lang="ar" style="display:none;">
+              {paragraphsAr.map((p) => <p set:html={p} />)}
+            </div>
+            <div class="about-lang-block" data-lang="en" style="display:none;">
+              {paragraphsEn.map((p) => <p set:html={p} />)}
+            </div>
+            <div class="about-lang-block" data-lang="ur" style="display:none;">
+              {paragraphsUr.map((p) => <p set:html={p} />)}
+            </div>
+          </div>
+
+          <div class="menu-circles">
+            <LanguageSwitcher />
+            <button
+              class="icon-circle"
+              id="contactBtn"
+              type="button"
+              aria-label={homeMeta.fa.contactTooltip}
+              data-tooltip={homeMeta.fa.contactTooltip}
+              data-tooltip-fa={homeMeta.fa.contactTooltip}
+              data-tooltip-ar={homeMeta.ar.contactTooltip}
+              data-tooltip-en={homeMeta.en.contactTooltip}
+              data-tooltip-ur={homeMeta.ur.contactTooltip}
+            >
+              <img src="/icons/about.svg" alt="" class="icon-svg" />
+            </button>
+          </div>
+
+          <div class="stats">
+            <div class="stat-item" style={`--stat-color:${completedColor}`}>
+              <span
+                class="stat-label"
+                data-fa={homeMeta.fa.stats.completed}
+                data-ar={homeMeta.ar.stats.completed}
+                data-en={homeMeta.en.stats.completed}
+                data-ur={homeMeta.ur.stats.completed}
+              >{homeMeta.fa.stats.completed}</span>
+              <span
+                class="stat-num"
+                data-fa={faNum(completed)}
+                data-ar={arNum(completed)}
+                data-en={enNum(completed)}
+                data-ur={urNum(completed)}
+              >{faNum(completed)}</span>
+            </div>
+            <div class="stat-item" style={`--stat-color:${inProgressColor}`}>
+              <span
+                class="stat-label"
+                data-fa={homeMeta.fa.stats.inProgress}
+                data-ar={homeMeta.ar.stats.inProgress}
+                data-en={homeMeta.en.stats.inProgress}
+                data-ur={homeMeta.ur.stats.inProgress}
+              >{homeMeta.fa.stats.inProgress}</span>
+              <span
+                class="stat-num"
+                data-fa={faNum(inProgress)}
+                data-ar={arNum(inProgress)}
+                data-en={enNum(inProgress)}
+                data-ur={urNum(inProgress)}
+              >{faNum(inProgress)}</span>
+            </div>
+            <div class="stat-item" style={`--stat-color:${queuedColor}`}>
+              <span
+                class="stat-label"
+                data-fa={homeMeta.fa.stats.queued}
+                data-ar={homeMeta.ar.stats.queued}
+                data-en={homeMeta.en.stats.queued}
+                data-ur={homeMeta.ur.stats.queued}
+              >{homeMeta.fa.stats.queued}</span>
+              <span
+                class="stat-num"
+                data-fa={faNum(queued)}
+                data-ar={arNum(queued)}
+                data-en={enNum(queued)}
+                data-ur={urNum(queued)}
+              >{faNum(queued)}</span>
+            </div>
+            <div class="stat-item stat-item-total" style={`--stat-color:${totalColor}`}>
+              <span
+                class="stat-label"
+                data-fa={homeMeta.fa.stats.all}
+                data-ar={homeMeta.ar.stats.all}
+                data-en={homeMeta.en.stats.all}
+                data-ur={homeMeta.ur.stats.all}
+              >{homeMeta.fa.stats.all}</span>
+              <span
+                class="stat-num"
+                data-fa={faNum(totalProjects)}
+                data-ar={arNum(totalProjects)}
+                data-en={enNum(totalProjects)}
+                data-ur={urNum(totalProjects)}
+              >{faNum(totalProjects)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-cards">
+          <div
+            class="top-label"
+            data-fa={homeMeta.fa.projectsLabel}
+            data-ar={homeMeta.ar.projectsLabel}
+            data-en={homeMeta.en.projectsLabel}
+            data-ur={homeMeta.ur.projectsLabel}
+          >{homeMeta.fa.projectsLabel}</div>
+          <div class="grid">
+            {projects.slice(0, 2).map((p, i) => (
+              <a href={`/${p.slug}`} class="card-link">
+                <ProjectCard
+                  name={p.name}
+                  nameAr={p.nameAr}
+                  nameEn={p.nameEn}
+                  nameUr={p.nameUr}
+                  desc={p.desc}
+                  descAr={p.descAr}
+                  index={i}
+                  img={p.img}
+                  logo={p.logo}
+                  pastel={p.pastel}
+                  status={p.status}
+                  compact={true}
+                />
+              </a>
+            ))}
+
+            <a href="/ideas" class="card-link card-link-ideas">
+              <article class="card card-ideas" style="--i: 2">
+                <span
+                  class="card-badge card-badge-ideas"
+                  data-fa={homeMeta.fa.ideasCard.badge}
+                  data-ar={homeMeta.ar.ideasCard.badge}
+                  data-en={homeMeta.en.ideasCard.badge}
+                  data-ur={homeMeta.ur.ideasCard.badge}
+                >
+                  {homeMeta.fa.ideasCard.badge}
+                </span>
+                <div class="ideas-visual">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                    <path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1.2 1.4 1.4 2.3h5.2c.2-.9.7-1.7 1.4-2.3A7 7 0 0 0 12 2z" />
+                  </svg>
+                </div>
+                <div class="card-body ideas-body">
+                  <div class="ideas-meta">
+                    <span
+                      data-fa={`${faNum(ideasCount)} ${homeMeta.fa.ideasCard.countSuffix}`}
+                      data-ar={`${arNum(ideasCount)} ${homeMeta.ar.ideasCard.countSuffix}`}
+                      data-en={`${enNum(ideasCount)} ${homeMeta.en.ideasCard.countSuffix}`}
+                      data-ur={`${urNum(ideasCount)} ${homeMeta.ur.ideasCard.countSuffix}`}
+                    >
+                      {`${faNum(ideasCount)} ${homeMeta.fa.ideasCard.countSuffix}`}
+                    </span>
+                    <span class="ideas-dot">•</span>
+                    <span
+                      data-fa={`${faNum(ideaCategoriesCount)} ${homeMeta.fa.ideasCard.catSuffix}`}
+                      data-ar={`${arNum(ideaCategoriesCount)} ${homeMeta.ar.ideasCard.catSuffix}`}
+                      data-en={`${enNum(ideaCategoriesCount)} ${homeMeta.en.ideasCard.catSuffix}`}
+                      data-ur={`${urNum(ideaCategoriesCount)} ${homeMeta.ur.ideasCard.catSuffix}`}
+                    >
+                      {`${faNum(ideaCategoriesCount)} ${homeMeta.fa.ideasCard.catSuffix}`}
+                    </span>
+                  </div>
+                  <h3
+                    data-fa={homeMeta.fa.ideasCard.title}
+                    data-ar={homeMeta.ar.ideasCard.title}
+                    data-en={homeMeta.en.ideasCard.title}
+                    data-ur={homeMeta.ur.ideasCard.title}
+                  >
+                    {homeMeta.fa.ideasCard.title}
+                  </h3>
+                  <p
+                    data-fa={homeMeta.fa.ideasCard.desc}
+                    data-ar={homeMeta.ar.ideasCard.desc}
+                    data-en={homeMeta.en.ideasCard.desc}
+                    data-ur={homeMeta.ur.ideasCard.desc}
+                  >
+                    {homeMeta.fa.ideasCard.desc}
+                  </p>
+                  <div class="ideas-cta">
+                    <span
+                      data-fa={homeMeta.fa.ideasCard.cta}
+                      data-ar={homeMeta.ar.ideasCard.cta}
+                      data-en={homeMeta.en.ideasCard.cta}
+                      data-ur={homeMeta.ur.ideasCard.cta}
+                    >
+                      {homeMeta.fa.ideasCard.cta}
+                    </span>
+                    <ChevronLeftIcon class="ideas-cta-icon" />
+                  </div>
+                </div>
+              </article>
+            </a>
+
+            {projects.slice(2).map((p, idx) => {
+              const i = idx + 2;
+              return (
+                <a href={`/${p.slug}`} class="card-link">
+                  <ProjectCard
+                    name={p.name}
+                    nameAr={p.nameAr}
+                    nameEn={p.nameEn}
+                    nameUr={p.nameUr}
+                    desc={p.desc}
+                    descAr={p.descAr}
+                    index={i}
+                    img={p.img}
+                    logo={p.logo}
+                    pastel={p.pastel}
+                    status={p.status}
+                    compact={true}
+                  />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-overlay" id="aboutModal">
+      <div class="modal-box">
+        <button class="modal-close" id="modalClose" type="button">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <BrandLogo class="mimg" />
+        <h2
+          data-fa={homeMeta.fa.aboutModal.title}
+          data-ar={homeMeta.ar.aboutModal.title}
+          data-en={homeMeta.en.aboutModal.title}
+          data-ur={homeMeta.ur.aboutModal.title}
+        >{homeMeta.fa.aboutModal.title}</h2>
+        <div
+          class="msub"
+          data-fa={homeMeta.fa.aboutModal.sub}
+          data-ar={homeMeta.ar.aboutModal.sub}
+          data-en={homeMeta.en.aboutModal.sub}
+          data-ur={homeMeta.ur.aboutModal.sub}
+        >{homeMeta.fa.aboutModal.sub}</div>
+        <div class="mdiv"></div>
+        <p
+          data-fa={homeMeta.fa.aboutModal.desc}
+          data-ar={homeMeta.ar.aboutModal.desc}
+          data-en={homeMeta.en.aboutModal.desc}
+          data-ur={homeMeta.ur.aboutModal.desc}
+        >{homeMeta.fa.aboutModal.desc}</p>
+      </div>
+    </div>
+
+    <div class="modal-ol" id="contactModal">
+      <div class="modal">
+        <button class="modal-close" id="contactModalClose" type="button">✕</button>
+        <div class="modal-header">
+          <img src="/icons/about.svg" alt="" class="modal-icon icon-svg" />
+          <div
+            class="modal-title"
+            data-fa={homeMeta.fa.contactModal.title}
+            data-ar={homeMeta.ar.contactModal.title}
+            data-en={homeMeta.en.contactModal.title}
+            data-ur={homeMeta.ur.contactModal.title}
+          >{homeMeta.fa.contactModal.title}</div>
+          <div
+            class="modal-sub"
+            data-fa={homeMeta.fa.contactModal.sub}
+            data-ar={homeMeta.ar.contactModal.sub}
+            data-en={homeMeta.en.contactModal.sub}
+            data-ur={homeMeta.ur.contactModal.sub}
+          >{homeMeta.fa.contactModal.sub}</div>
+        </div>
+        <div class="modal-body">
+          <a href="mailto:mohajercul@gmail.com" class="modal-link">
+            <MailIcon class="ml-icon" />
+            <span
+              class="ml-text"
+              data-fa={homeMeta.fa.contactModal.email}
+              data-ar={homeMeta.ar.contactModal.email}
+              data-en={homeMeta.en.contactModal.email}
+              data-ur={homeMeta.ur.contactModal.email}
+            >{homeMeta.fa.contactModal.email}</span>
+            <ChevronLeftIcon class="ml-arrow" />
+          </a>
+          <a href="https://t.me/mohebkhatib" target="_blank" rel="noopener noreferrer" class="modal-link">
+            <SendIcon class="ml-icon" />
+            <span
+              class="ml-text"
+              data-fa={homeMeta.fa.contactModal.telegram}
+              data-ar={homeMeta.ar.contactModal.telegram}
+              data-en={homeMeta.en.contactModal.telegram}
+              data-ur={homeMeta.ur.contactModal.telegram}
+            >{homeMeta.fa.contactModal.telegram}</span>
+            <ChevronLeftIcon class="ml-arrow" />
+          </a>
+          <a href="https://t.me/Ghn2459" target="_blank" rel="noopener noreferrer" class="modal-link">
+            <PersonIcon class="ml-icon" />
+            <span
+              class="ml-text"
+              data-fa={homeMeta.fa.contactModal.admin}
+              data-ar={homeMeta.ar.contactModal.admin}
+              data-en={homeMeta.en.contactModal.admin}
+              data-ur={homeMeta.ur.contactModal.admin}
+            >{homeMeta.fa.contactModal.admin}</span>
+            <ChevronLeftIcon class="ml-arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="lang-gate-overlay" id="langGateModal" role="dialog" aria-modal="true" aria-labelledby="langGateTitle">
+      <div class="lang-gate-box">
+        <div class="lang-gate-badge">مهاجر</div>
+        <h2 id="langGateTitle">انتخاب زبان · اختر اللغة · Select Language</h2>
+        <p class="lang-gate-desc">
+          لطفاً زبان مورد نظر خود را برای مشاهده سایت انتخاب کنید.
+          <br />
+          <span>يرجى اختيار اللغة المطلوبة · Please choose your language · براہ کرم اپنی زبان منتخب کریں</span>
+        </p>
+
+        <div class="lang-gate-actions">
+          <button type="button" class="lang-gate-btn" data-gate-lang="fa">
+            <span class="lang-gate-main">فارسی</span>
+            <span class="lang-gate-sub">Persian · FA</span>
+          </button>
+          <button type="button" class="lang-gate-btn" data-gate-lang="ar">
+            <span class="lang-gate-main">العربية</span>
+            <span class="lang-gate-sub">Arabic · AR</span>
+          </button>
+          <button type="button" class="lang-gate-btn" data-gate-lang="en">
+            <span class="lang-gate-main">English</span>
+            <span class="lang-gate-sub">English · EN</span>
+          </button>
+          <button type="button" class="lang-gate-btn" data-gate-lang="ur">
+            <span class="lang-gate-main">اردو</span>
+            <span class="lang-gate-sub">Urdu · UR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        document.body.classList.add("dark");
+
+        const VALID_LANGS = ["fa", "ar", "en", "ur"];
+        function sanitizeLang(val) {
+          return VALID_LANGS.includes(val) ? val : "fa";
+        }
+
+        let scrollLockCount = 0;
+        function lockScroll() {
+          scrollLockCount += 1;
+          document.body.style.overflow = "hidden";
+        }
+        function unlockScroll() {
+          scrollLockCount = Math.max(0, scrollLockCount - 1);
+          if (scrollLockCount === 0) {
+            document.body.style.overflow = "";
+          }
+        }
+
+        const contactBtn = document.getElementById("contactBtn");
+        const modal = document.getElementById("contactModal");
+        const modalClose = document.getElementById("contactModalClose");
+        const langBtn = document.getElementById("langBtn");
+        const langPopover = document.getElementById("langPopover");
+        const langOptions = document.querySelectorAll("[data-select-lang]");
+        const langGateModal = document.getElementById("langGateModal");
+        const langGateButtons = document.querySelectorAll("[data-gate-lang]");
+
+        const LANG_KEY = "mohajer_lang";
+        let rawSaved = null;
+        try {
+          rawSaved = localStorage.getItem(LANG_KEY);
+        } catch {}
+        const hasSavedLang = VALID_LANGS.includes(rawSaved);
+        let currentLang = sanitizeLang(rawSaved);
+
+        function updateStatusDotTooltipShift(dot) {
+          if (!dot) return;
+          dot.style.setProperty("--tip-shift", "0px");
+
+          if (window.innerWidth <= 640) return;
+
+          const text = dot.getAttribute("data-tooltip") || "";
+          if (!text) return;
+
+          const gap = 14;
+          const rect = dot.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+
+          const probe = document.createElement("span");
+          probe.textContent = text;
+          probe.style.cssText = [
+            "position:fixed",
+            "top:-9999px",
+            "left:-9999px",
+            "visibility:hidden",
+            "pointer-events:none",
+            "white-space:nowrap",
+            'font-family:"Vazirmatn","Cairo",sans-serif',
+            "font-size:0.72rem",
+            "font-weight:500",
+            "padding:6px 12px",
+            "border-radius:12px",
+          ].join(";");
+          document.body.appendChild(probe);
+          const tipWidth = probe.getBoundingClientRect().width;
+          document.body.removeChild(probe);
+
+          let shift = 0;
+          const half = tipWidth / 2;
+          const leftEdge = centerX - half;
+          const rightEdge = centerX + half;
+
+          if (leftEdge < gap) {
+            shift = gap - leftEdge;
+          } else if (rightEdge > window.innerWidth - gap) {
+            shift = (window.innerWidth - gap) - rightEdge;
+          }
+
+          dot.style.setProperty("--tip-shift", `${shift.toFixed(1)}px`);
+        }
+
+        document.querySelectorAll(".card-status-dot").forEach((dot) => {
+          dot.addEventListener("mouseenter", () => updateStatusDotTooltipShift(dot));
+          dot.addEventListener("mouseleave", () => dot.style.setProperty("--tip-shift", "0px"));
+        });
+
+        function tapAnim(el) {
+          if (!el) return;
+          el.classList.remove("is-tapping");
+          void el.offsetWidth;
+          el.classList.add("is-tapping");
+          setTimeout(() => { el.classList.remove("is-tapping"); }, 360);
+        }
+
+        function positionPopover() {
+          if (!langPopover || !langBtn) return;
+
+          const gap = 16;
+          const btn = langBtn.getBoundingClientRect();
+          const pop = langPopover.getBoundingClientRect();
+          const popW = pop.width || 152;
+          const popH = pop.height || 176;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+
+          const btnCenterX = btn.left + btn.width / 2;
+          let left = btnCenterX - popW / 2;
+          if (left + popW > vw - gap) left = vw - gap - popW;
+          if (left < gap) left = gap;
+
+          const belowTop = btn.bottom + 10;
+          const aboveTop = btn.top - popH - 10;
+          const placeAbove = belowTop + popH > vh - gap && aboveTop >= gap;
+
+          const top = placeAbove
+            ? Math.max(gap, aboveTop)
+            : Math.min(vh - gap - popH, Math.max(gap, belowTop));
+
+          langPopover.classList.toggle("is-above", placeAbove);
+          langPopover.style.left = `${left.toFixed(1)}px`;
+          langPopover.style.top = `${top.toFixed(1)}px`;
+
+          const arrow = Math.max(16, Math.min(popW - 16, btnCenterX - left));
+          langPopover.style.setProperty("--arrow-offset", `${arrow.toFixed(1)}px`);
+        }
+
+        function closePopover() {
+          if (!langPopover || !langBtn) return;
+          langPopover.classList.remove("open");
+          langBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function togglePopover() {
+          if (!langPopover || !langBtn) return;
+          tapAnim(langBtn);
+          const open = !langPopover.classList.contains("open");
+          if (open) {
+            langPopover.classList.add("open");
+            positionPopover();
+            requestAnimationFrame(positionPopover);
+            langBtn.setAttribute("aria-expanded", "true");
+          } else {
+            closePopover();
+          }
+        }
+
+        function applyLanguage(lang) {
+          currentLang = sanitizeLang(lang);
+          try {
+            localStorage.setItem(LANG_KEY, currentLang);
+          } catch {}
+          document.documentElement.lang = currentLang;
+          document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+
+          const titleEl = document.getElementById("pageTitle");
+          if (titleEl) {
+            titleEl.textContent = titleEl.getAttribute(`data-${currentLang}`) || titleEl.getAttribute("data-fa") || titleEl.textContent;
+          }
+
+          const descEl = document.getElementById("pageDesc");
+          if (descEl) {
+            descEl.setAttribute("content", descEl.getAttribute(`data-${currentLang}`) || descEl.getAttribute("data-fa") || "");
+          }
+
+          document.querySelectorAll(".about-lang-block").forEach((b) => {
+            b.style.display = b.getAttribute("data-lang") === currentLang ? "" : "none";
+          });
+
+          document.querySelectorAll("[data-fa]").forEach((el) => {
+            if (el.id === "pageTitle" || el.id === "pageDesc") return;
+            const val = el.getAttribute(`data-${currentLang}`) || el.getAttribute("data-fa");
+            if (val !== null) {
+              el.textContent = val;
+            }
+          });
+
+          langOptions.forEach((opt) => {
+            opt.classList.toggle("active", opt.getAttribute("data-select-lang") === currentLang);
+          });
+
+          [langBtn, contactBtn].forEach((btn) => {
+            if (!btn) return;
+            const tip = btn.getAttribute(`data-tooltip-${currentLang}`) || btn.getAttribute("data-tooltip-fa");
+            if (tip) {
+              btn.setAttribute("data-tooltip", tip);
+              btn.setAttribute("aria-label", tip);
+            }
+          });
+
+          document.querySelectorAll(".card-status-dot").forEach((dot) => {
+            const tip = dot.getAttribute(`data-tooltip-${currentLang}`) || dot.getAttribute("data-tooltip-fa");
+            if (tip) {
+              dot.setAttribute("data-tooltip", tip);
+              dot.setAttribute("aria-label", tip);
+              if (dot.matches(":hover")) {
+                updateStatusDotTooltipShift(dot);
+              }
+            }
+          });
+        }
+
+        function openLangGate() {
+          if (!langGateModal) return;
+          langGateModal.classList.add("is-open");
+          lockScroll();
+        }
+
+        function closeLangGate() {
+          if (!langGateModal || !langGateModal.classList.contains("is-open")) return;
+          langGateModal.classList.remove("is-open");
+          unlockScroll();
+        }
+
+        langBtn?.addEventListener("click", (e) => { e.stopPropagation(); togglePopover(); });
+        langOptions.forEach((opt) => {
+          opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            tapAnim(opt);
+            const chosen = opt.getAttribute("data-select-lang");
+            if (VALID_LANGS.includes(chosen)) applyLanguage(chosen);
+            setTimeout(closePopover, 110);
+          });
+        });
+
+        langGateButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.getAttribute("data-gate-lang");
+            if (VALID_LANGS.includes(chosen)) {
+              applyLanguage(chosen);
+              closeLangGate();
+            }
+          });
+        });
+
+        window.addEventListener("resize", () => {
+          if (langPopover?.classList.contains("open")) positionPopover();
+          const hoveredDot = document.querySelector(".card-status-dot:hover");
+          if (hoveredDot) updateStatusDotTooltipShift(hoveredDot);
+        });
+        document.addEventListener("click", (e) => {
+          if (langPopover?.classList.contains("open") && !langPopover.contains(e.target) && !langBtn?.contains(e.target)) {
+            closePopover();
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closePopover();
+        });
+
+        applyLanguage(currentLang);
+
+        if (!hasSavedLang) {
+          openLangGate();
+        }
+
+        contactBtn?.addEventListener("click", () => { closePopover(); modal?.classList.add("open"); lockScroll(); });
+        modalClose?.addEventListener("click", () => { modal?.classList.remove("open"); unlockScroll(); });
+        modal?.addEventListener("click", (e) => { if (e.target === modal) { modal.classList.remove("open"); unlockScroll(); } });
+      })();
+    </script>
+  </body>
+</html>
