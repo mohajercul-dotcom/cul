@@ -269,7 +269,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
               </a>
             ))}
 
-            <a href="/ideas" class="card-link card-link-ideas">
+            <div class="card-link card-link-ideas">
               <article class="card card-ideas" style="--i: 2">
                 <span
                   class="card-badge card-badge-ideas"
@@ -317,7 +317,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
                   </div>
                 </div>
               </article>
-            </a>
+            </div>
 
             {projects.slice(2).map((p, idx) => {
               const i = idx + 2;
