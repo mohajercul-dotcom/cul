@@ -96,8 +96,6 @@ const paragraphsUr = formatMarkdownParagraphs(aboutUrRaw || aboutFaRaw || "");
 const completed = Number(statsData.completed) || 0;
 const inProgress = Number(statsData.inProgress) || 0;
 const queued = Number(statsData.queued) || 0;
-const ideasCount = Number(statsData.ideasCount) || 0;
-const ideaCategoriesCount = Number(statsData.ideaCategoriesCount) || 0;
 const totalProjects = completed + inProgress + queued;
 
 const faNum = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[parseInt(d, 10)]);
@@ -133,9 +131,6 @@ const totalColor = statuses.active?.color || "#e87a6a";
       content={homeMeta.fa.description}
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;900&family=Vazirmatn:wght@300;400;500;700&family=Cairo:wght@400;600;700;900&family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
   </head>
   <body>
     <div class="page">
@@ -293,25 +288,6 @@ const totalColor = statuses.active?.color || "#e87a6a";
                   </svg>
                 </div>
                 <div class="card-body ideas-body">
-                  <div class="ideas-meta">
-                    <span
-                      data-fa={`${faNum(ideasCount)} ${homeMeta.fa.ideasCard.countSuffix}`}
-                      data-ar={`${arNum(ideasCount)} ${homeMeta.ar.ideasCard.countSuffix}`}
-                      data-en={`${enNum(ideasCount)} ${homeMeta.en.ideasCard.countSuffix}`}
-                      data-ur={`${urNum(ideasCount)} ${homeMeta.ur.ideasCard.countSuffix}`}
-                    >
-                      {`${faNum(ideasCount)} ${homeMeta.fa.ideasCard.countSuffix}`}
-                    </span>
-                    <span class="ideas-dot">•</span>
-                    <span
-                      data-fa={`${faNum(ideaCategoriesCount)} ${homeMeta.fa.ideasCard.catSuffix}`}
-                      data-ar={`${arNum(ideaCategoriesCount)} ${homeMeta.ar.ideasCard.catSuffix}`}
-                      data-en={`${enNum(ideaCategoriesCount)} ${homeMeta.en.ideasCard.catSuffix}`}
-                      data-ur={`${urNum(ideaCategoriesCount)} ${homeMeta.ur.ideasCard.catSuffix}`}
-                    >
-                      {`${faNum(ideaCategoriesCount)} ${homeMeta.fa.ideasCard.catSuffix}`}
-                    </span>
-                  </div>
                   <h3
                     data-fa={homeMeta.fa.ideasCard.title}
                     data-ar={homeMeta.ar.ideasCard.title}

@@ -11,7 +11,7 @@ export function normalizeLang(raw: unknown): LangCode {
 
 export const homeMeta = {
   fa: {
-    title: "مهاجر | گروه فرهنگی",
+    title: "مهاجر",
     description: "گروه فرهنگی مهاجر — مجموعه پروژه‌های مستقل در حوزه علوم و معارف اسلامی",
     projectsLabel: "پروژه‌ها و ایده‌ها · PROJECTS & IDEAS",
     contactTooltip: "تماس با ما",
@@ -50,7 +50,7 @@ export const homeMeta = {
     },
   },
   ar: {
-    title: "مهاجر | مجموعة ثقافية",
+    title: "مهاجر",
     description: "مجموعة مهاجر الثقافية — مجموعة مشاريع مستقلة في مجال العلوم والمعارف الإسلامية",
     projectsLabel: "المشاريع والأفكار · PROJECTS & IDEAS",
     contactTooltip: "تواصل معنا",
@@ -89,7 +89,7 @@ export const homeMeta = {
     },
   },
   en: {
-    title: "Mohajer | Cultural Group",
+    title: "Mohajer",
     description: "Mohajer Cultural Group — Independent projects in Islamic knowledge and culture",
     projectsLabel: "PROJECTS & IDEAS",
     contactTooltip: "Contact Us",
@@ -128,7 +128,7 @@ export const homeMeta = {
     },
   },
   ur: {
-    title: "مہاجر | ثقافتی گروپ",
+    title: "مہاجر",
     description: "مہاجر ثقافتی گروپ — اسلامی علوم و معارف کے شعبے میں آزاد منصوبے",
     projectsLabel: "منصوبے اور خیالات · PROJECTS & IDEAS",
     contactTooltip: "رابطہ کریں",

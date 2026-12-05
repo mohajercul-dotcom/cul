@@ -1,6 +1,135 @@
 @use "sass:list";
 @use "sass:color";
 
+/* ─── Local Fonts (public/fonts) ─── */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-v16-arabic_latin-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-v16-arabic_latin-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-v16-arabic_latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-v16-arabic_latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: url("/fonts/cairo-v31-arabic_latin-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: url("/fonts/cairo-v31-arabic_latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: url("/fonts/cairo-v31-arabic_latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: url("/fonts/cairo-v31-arabic_latin-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rubik";
+  src: url("/fonts/rubik-v31-latin-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rubik";
+  src: url("/fonts/rubik-v31-latin-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rubik";
+  src: url("/fonts/rubik-v31-latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rubik";
+  src: url("/fonts/rubik-v31-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kanit";
+  src: url("/fonts/kanit-v17-latin-200.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kanit";
+  src: url("/fonts/kanit-v17-latin-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kanit";
+  src: url("/fonts/kanit-v17-latin-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kanit";
+  src: url("/fonts/kanit-v17-latin-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 $dark: #381932;
 $light: #f9eee3;
 $red: #c44536;
@@ -28,6 +157,12 @@ body {
     background: $dark;
     color: $dt-light;
   }
+}
+
+html[lang="ur"],
+html[lang="ur"] body {
+  font-family: "Vazirmatn", "Cairo", sans-serif;
+  line-height: 1.75;
 }
 
 /* ─── Layout ─── */
@@ -378,9 +513,11 @@ body {
   }
 
   .top-label {
-    font-family: "Rubik", sans-serif;
+    font-family: "Rubik", "Vazirmatn", sans-serif;
     font-size: 0.72em;
     font-weight: 600;
+    line-height: 1.35;
+    min-height: 1.35em;
     letter-spacing: 2px;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.8);
@@ -388,6 +525,12 @@ body {
 
     body.dark & { color: rgba($dark, 0.85); }
   }
+}
+
+html[lang="ur"] .col-cards .top-label {
+  font-family: "Vazirmatn", "Rubik", sans-serif;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
 }
 
 /* ─── Square Grid Layout: smart step-down from 3-small + big square -> 2-column -> 1-column on mobile ─── */
@@ -1840,8 +1983,6 @@ body.dark .modal .modal-close {
 html[lang="en"] {
   .about-lang-block[data-lang="en"],
   .project-lang-block[data-lang="en"],
-  .project-header h1,
-  .project-tagline,
   .ideas-body,
   .modal-box,
   .modal-body {
@@ -1850,9 +1991,15 @@ html[lang="en"] {
     text-align-last: left;
   }
 
-  .about-lang-block[data-lang="en"] p:has(strong),
+  .project-header,
   .project-header h1,
-  .project-tagline,
+  .project-tagline {
+    direction: ltr;
+    text-align: center;
+    text-align-last: center;
+  }
+
+  .about-lang-block[data-lang="en"] p:has(strong),
   .modal-box h2,
   .modal-box .msub,
   .modal-box p {
