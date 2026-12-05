@@ -1989,11 +1989,15 @@ body.dark .modal .modal-close {
   .card-pastel .card-section-btm {
     flex-shrink: 0;
   }
+  .card-body h3 {
+    font-size: 0.64rem;
+    line-height: 1.25;
+  }
   .card-pastel .card-body {
     padding: 4px 8px 10px;
     text-align: center;
     .num { color: rgba($dark, 0.55); }
-    h3 { color: $dark; font-size: 0.64rem; }
+    h3 { color: $dark; font-size: 0.64rem; line-height: 1.25; }
     p { color: rgba($dark, 0.78); font-size: 0.58rem; }
   }
 }
