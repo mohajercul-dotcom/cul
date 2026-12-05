@@ -533,7 +533,7 @@ html[lang="ur"] .col-cards .top-label {
   line-height: 1.35;
 }
 
-/* ─── Square Grid Layout: smart step-down from 3-small + big square -> 2-column -> 1-column on mobile ─── */
+/* ─── Square Grid Layout: smart step-down from 3-small + big square -> 2-column -> 3-column mobile below full-width ideas ─── */
 @keyframes card-in {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -566,7 +566,7 @@ html[lang="ur"] .col-cards .top-label {
   }
 }
 
-/* Tablet / smaller desktop: step smoothly to 2 columns (2x2 big card at top + clean 2-col small cards below, never jumping 3 -> 1) */
+/* Tablet / smaller desktop: step smoothly to 2 columns */
 @media (max-width: 1024px) and (min-width: 641px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -822,7 +822,7 @@ html[lang="ur"] .col-cards .top-label {
   }
 }
 
-/* ─── Small Square Project Cards ─── */
+/* ─── Small Square Project Cards & Flush Circle Icon Frame ─── */
 .card-bg {
   position: absolute;
   inset: 0;
@@ -848,14 +848,19 @@ html[lang="ur"] .col-cards .top-label {
   justify-content: center;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.92;
+  opacity: 1;
   padding: 24px 12px 44px;
 
   img {
-    max-width: 56%;
-    max-height: 52%;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba($dark, 0.03);
+    border: 1.5px solid rgba($dark, 0.24);
+    object-fit: cover;
+    filter: none;
   }
 }
 
@@ -881,7 +886,7 @@ html[lang="ur"] .col-cards .top-label {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 22px 10px 4px;
+    padding: 20px 10px 4px;
   }
   .card-section-btm {
     flex-shrink: 0;
@@ -890,17 +895,22 @@ html[lang="ur"] .col-cards .top-label {
     position: relative;
     inset: auto;
     opacity: 1;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
     img {
+      width: 62px;
+      height: 62px;
+      padding: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba($dark, 0.03);
+      border: 1.5px solid rgba($dark, 0.24);
+      object-fit: cover;
       filter: none;
-      width: 65%;
-      max-width: 96px;
-      max-height: 68px;
-      object-fit: contain;
     }
   }
   .card-overlay {
@@ -1967,11 +1977,14 @@ body.dark .modal .modal-close {
   }
   .card-pastel .card-logo img {
     display: block;
-    width: 62%;
-    height: auto;
-    max-height: 64px;
-    max-width: 84px;
-    object-fit: contain;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba($dark, 0.03);
+    border: 1.5px solid rgba($dark, 0.24);
+    object-fit: cover;
   }
   .card-pastel .card-section-btm {
     flex-shrink: 0;
