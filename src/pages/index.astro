@@ -432,16 +432,8 @@ const totalColor = statuses.active?.color || "#e87a6a";
       </div>
     </div>
 
-    <div class="lang-gate-overlay" id="langGateModal" role="dialog" aria-modal="true" aria-labelledby="langGateTitle">
+    <div class="lang-gate-overlay" id="langGateModal" role="dialog" aria-modal="true" aria-label="Language Selector">
       <div class="lang-gate-box">
-        <div class="lang-gate-badge">مهاجر</div>
-        <h2 id="langGateTitle">انتخاب زبان · اختر اللغة · Select Language</h2>
-        <p class="lang-gate-desc">
-          لطفاً زبان مورد نظر خود را برای مشاهده سایت انتخاب کنید.
-          <br />
-          <span>يرجى اختيار اللغة المطلوبة · Please choose your language · براہ کرم اپنی زبان منتخب کریں</span>
-        </p>
-
         <div class="lang-gate-actions">
           <button type="button" class="lang-gate-btn" data-gate-lang="fa">
             <span class="lang-gate-main">فارسی</span>
@@ -468,8 +460,24 @@ const totalColor = statuses.active?.color || "#e87a6a";
         document.body.classList.add("dark");
 
         const VALID_LANGS = ["fa", "ar", "en", "ur"];
+        const LANG_KEY = "mohajer_lang";
+
         function sanitizeLang(val) {
           return VALID_LANGS.includes(val) ? val : "fa";
+        }
+
+        function readSavedLang() {
+          try {
+            return localStorage.getItem(LANG_KEY);
+          } catch {
+            return null;
+          }
+        }
+
+        function writeSavedLang(lang) {
+          try {
+            localStorage.setItem(LANG_KEY, lang);
+          } catch {}
         }
 
         let scrollLockCount = 0;
@@ -493,11 +501,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
         const langGateModal = document.getElementById("langGateModal");
         const langGateButtons = document.querySelectorAll("[data-gate-lang]");
 
-        const LANG_KEY = "mohajer_lang";
-        let rawSaved = null;
-        try {
-          rawSaved = localStorage.getItem(LANG_KEY);
-        } catch {}
+        const rawSaved = readSavedLang();
         const hasSavedLang = VALID_LANGS.includes(rawSaved);
         let currentLang = sanitizeLang(rawSaved);
 
@@ -612,11 +616,11 @@ const totalColor = statuses.active?.color || "#e87a6a";
           }
         }
 
-        function applyLanguage(lang) {
+        function applyLanguage(lang, persist = true) {
           currentLang = sanitizeLang(lang);
-          try {
-            localStorage.setItem(LANG_KEY, currentLang);
-          } catch {}
+          if (persist) {
+            writeSavedLang(currentLang);
+          }
           document.documentElement.lang = currentLang;
           document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
 
@@ -685,7 +689,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
             e.stopPropagation();
             tapAnim(opt);
             const chosen = opt.getAttribute("data-select-lang");
-            if (VALID_LANGS.includes(chosen)) applyLanguage(chosen);
+            if (VALID_LANGS.includes(chosen)) applyLanguage(chosen, true);
             setTimeout(closePopover, 110);
           });
         });
@@ -694,7 +698,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
           btn.addEventListener("click", () => {
             const chosen = btn.getAttribute("data-gate-lang");
             if (VALID_LANGS.includes(chosen)) {
-              applyLanguage(chosen);
+              applyLanguage(chosen, true);
               closeLangGate();
             }
           });
@@ -714,7 +718,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
           if (e.key === "Escape") closePopover();
         });
 
-        applyLanguage(currentLang);
+        applyLanguage(currentLang, hasSavedLang);
 
         if (!hasSavedLang) {
           openLangGate();
