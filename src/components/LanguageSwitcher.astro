@@ -16,6 +16,14 @@
     data-tooltip-ur="زبان منتخب کریں"
   >
     <img src="/icons/language.svg" alt="" class="icon-svg" />
+    <span
+      class="lang-mobile-label"
+      data-fa="زبان"
+      data-ar="اللغة"
+      data-en="Language"
+      data-ur="زبان"
+      aria-hidden="true"
+    >زبان</span>
   </button>
 
   <div class="lang-popover" id="langPopover" role="menu">
@@ -52,17 +60,17 @@
   }
 
   #langBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.24s ease;
   }
 
-  #langBtn:active {
-    transform: scale(0.9);
-  }
+  #langBtn:active { transform: scale(0.9); }
 
   #langBtn[aria-expanded="true"]::before,
-  #langBtn[aria-expanded="true"]::after {
-    display: none !important;
-  }
+  #langBtn[aria-expanded="true"]::after { display: none !important; }
 
   #langBtn.is-tapping .icon-svg {
     animation: langIconPulse 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -88,9 +96,7 @@
     border-radius: 14px;
     background: linear-gradient(165deg, #1b1d24 0%, #12141a 100%);
     border: 1px solid rgba(212, 175, 55, 0.28);
-    box-shadow:
-      0 16px 36px rgba(0, 0, 0, 0.55),
-      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
     backdrop-filter: blur(14px);
     display: flex;
     flex-direction: column;
@@ -101,10 +107,7 @@
     pointer-events: none;
     transform: translateY(-8px) scale(0.95);
     transform-origin: top center;
-    transition:
-      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.22s ease;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
   }
 
   .lang-popover::before {
@@ -153,19 +156,10 @@
     gap: 10px;
     opacity: 0;
     transform: translateY(4px);
-    transition:
-      opacity 0.2s ease,
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      background 0.16s ease,
-      color 0.16s ease,
-      border-color 0.16s ease;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   }
 
-  .lang-popover.open .lang-option {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
+  .lang-popover.open .lang-option { opacity: 1; transform: translateY(0); }
   .lang-popover.open .lang-option:nth-child(1) { transition-delay: 0.03s; }
   .lang-popover.open .lang-option:nth-child(2) { transition-delay: 0.06s; }
   .lang-popover.open .lang-option:nth-child(3) { transition-delay: 0.09s; }
@@ -194,8 +188,49 @@
     transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .lang-option.active .lang-check {
-    opacity: 1;
-    transform: scale(1);
+  .lang-option.active .lang-check { opacity: 1; transform: scale(1); }
+
+  .lang-mobile-label {
+    display: none;
+    white-space: nowrap;
+    line-height: 1;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 640px) {
+    .lang-picker {
+      width: 100%;
+      min-width: 0;
+    }
+
+    #langBtn {
+      width: 100% !important;
+      min-width: 0;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 999px;
+      flex: 1 1 auto;
+      white-space: nowrap;
+    }
+
+    #langBtn .icon-svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+    }
+
+    .lang-mobile-label {
+      display: none !important;
+    }
+
+    /* The popover is portalled to body by the page script, so it escapes
+       the mobile bar's backdrop-filter stacking/containing context. */
+    #langPopover {
+      position: fixed !important;
+      z-index: 3000 !important;
+      max-height: min(60vh, 260px);
+      overflow-y: auto;
+    }
   }
 </style>
