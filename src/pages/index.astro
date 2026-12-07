@@ -137,8 +137,19 @@ const totalColor = statuses.active?.color || "#e87a6a";
       <main class="content">
         <div class="col-brand">
           <div class="logo-wrap">
-            <BrandLogo class="logo-svg" />
-            <div class="brand-label">M O H A J E R</div>
+            <div class="brand-identity">
+              <BrandLogo class="logo-svg" />
+              <div class="brand-label">M O H A J E R</div>
+            </div>
+            <div class="brand-slogan" aria-hidden="true">
+              <img
+                id="brandSloganImage"
+                src="/icons/logonamefa.svg?v=20261207"
+                alt=""
+                loading="eager"
+                decoding="async"
+              />
+            </div>
           </div>
 
           <div class="about" id="aboutContainer">
@@ -159,7 +170,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
           <div class="menu-circles">
             <LanguageSwitcher />
             <button
-              class="icon-circle"
+              class="icon-circle contact-btn"
               id="contactBtn"
               type="button"
               aria-label={homeMeta.fa.contactTooltip}
@@ -169,10 +180,44 @@ const totalColor = statuses.active?.color || "#e87a6a";
               data-tooltip-en={homeMeta.en.contactTooltip}
               data-tooltip-ur={homeMeta.ur.contactTooltip}
             >
-              <img src="/icons/about.svg" alt="" class="icon-svg" />
+              <img src="/icons/contact.svg?v=20261207" alt="" class="icon-svg contact-icon" />
+              <span
+                class="mobile-nav-label"
+                data-fa={homeMeta.fa.contactTooltip}
+                data-ar={homeMeta.ar.contactTooltip}
+                data-en={homeMeta.en.contactTooltip}
+                data-ur={homeMeta.ur.contactTooltip}
+              >{homeMeta.fa.contactTooltip}</span>
+            </button>
+            <button
+              class="icon-circle mobile-about-btn"
+              id="aboutBtn"
+              type="button"
+              aria-label={homeMeta.fa.aboutTooltip}
+              data-tooltip={homeMeta.fa.aboutTooltip}
+              data-tooltip-fa={homeMeta.fa.aboutTooltip}
+              data-tooltip-ar={homeMeta.ar.aboutTooltip}
+              data-tooltip-en={homeMeta.en.aboutTooltip}
+              data-tooltip-ur={homeMeta.ur.aboutTooltip}
+            >
+              <img src="/icons/about.svg" alt="" class="icon-svg mobile-about-icon" />
+              <span
+                class="mobile-nav-label"
+                data-fa={homeMeta.fa.aboutTooltip}
+                data-ar={homeMeta.ar.aboutTooltip}
+                data-en={homeMeta.en.aboutTooltip}
+                data-ur={homeMeta.ur.aboutTooltip}
+              >{homeMeta.fa.aboutTooltip}</span>
             </button>
           </div>
 
+          <div
+            class="stats-title"
+            data-fa="آمار"
+            data-ar="الإحصاءات"
+            data-en="Statistics"
+            data-ur="اعداد و شمار"
+          >آمار</div>
           <div class="stats">
             <div class="stat-item" style={`--stat-color:${completedColor}`}>
               <span
@@ -345,6 +390,17 @@ const totalColor = statuses.active?.color || "#e87a6a";
       </main>
     </div>
 
+    <div class="fab-backdrop" id="fabBackdrop" aria-hidden="true"></div>
+
+    <div class="mobile-fab" id="mobileFab">
+      <div class="fab-actions" id="fabActions" aria-hidden="true">
+        <button type="button" class="fab-action" id="fabContact" aria-label="تماس با ما" data-tooltip-fa="تماس با ما" data-tooltip-ar="اتصل بنا" data-tooltip-en="Contact us" data-tooltip-ur="ہم سے رابطہ"><img src="/icons/contact.svg?v=20261207" alt="" /></button>
+        <button type="button" class="fab-action" id="fabAbout" aria-label="درباره ما" data-tooltip-fa="درباره ما" data-tooltip-ar="معلومات عنا" data-tooltip-en="About us" data-tooltip-ur="ہمارے بارے میں"><img src="/icons/about.svg" alt="" /></button>
+        <div class="fab-language-slot" id="fabLanguageSlot"></div>
+      </div>
+      <button type="button" class="fab-toggle" id="fabToggle" aria-label="باز کردن منو" aria-expanded="false">+</button>
+    </div>
+
     <div class="modal-overlay" id="aboutModal">
       <div class="modal-box">
         <button class="modal-close" id="modalClose" type="button">
@@ -365,12 +421,20 @@ const totalColor = statuses.active?.color || "#e87a6a";
           data-ur={homeMeta.ur.aboutModal.sub}
         >{homeMeta.fa.aboutModal.sub}</div>
         <div class="mdiv"></div>
-        <p
-          data-fa={homeMeta.fa.aboutModal.desc}
-          data-ar={homeMeta.ar.aboutModal.desc}
-          data-en={homeMeta.en.aboutModal.desc}
-          data-ur={homeMeta.ur.aboutModal.desc}
-        >{homeMeta.fa.aboutModal.desc}</p>
+        <div class="about-modal-body" id="aboutModalBody">
+          <div class="about-lang-block" data-lang="fa">
+            {paragraphsFa.map((p) => <p set:html={p} />)}
+          </div>
+          <div class="about-lang-block" data-lang="ar" style="display:none;">
+            {paragraphsAr.map((p) => <p set:html={p} />)}
+          </div>
+          <div class="about-lang-block" data-lang="en" style="display:none;">
+            {paragraphsEn.map((p) => <p set:html={p} />)}
+          </div>
+          <div class="about-lang-block" data-lang="ur" style="display:none;">
+            {paragraphsUr.map((p) => <p set:html={p} />)}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -378,7 +442,7 @@ const totalColor = statuses.active?.color || "#e87a6a";
       <div class="modal">
         <button class="modal-close" id="contactModalClose" type="button">✕</button>
         <div class="modal-header">
-          <img src="/icons/about.svg" alt="" class="modal-icon icon-svg" />
+          <img src="/icons/contact.svg?v=20261207" alt="" class="modal-icon icon-svg" />
           <div
             class="modal-title"
             data-fa={homeMeta.fa.contactModal.title}
@@ -481,23 +545,181 @@ const totalColor = statuses.active?.color || "#e87a6a";
         }
 
         let scrollLockCount = 0;
+        let savedScrollY = 0;
+        let savedBodyOverflow = "";
+
         function lockScroll() {
+          if (scrollLockCount === 0) {
+            savedScrollY = window.scrollY || window.pageYOffset || 0;
+            savedBodyOverflow = document.body.style.overflow;
+          }
           scrollLockCount += 1;
-          document.body.style.overflow = "hidden";
+          document.body.style.overflow = "clip";
         }
+
         function unlockScroll() {
           scrollLockCount = Math.max(0, scrollLockCount - 1);
           if (scrollLockCount === 0) {
-            document.body.style.overflow = "";
+            document.body.style.overflow = savedBodyOverflow;
+            if ((window.scrollY || window.pageYOffset || 0) === 0 && savedScrollY > 0) {
+              window.scrollTo({ top: savedScrollY, behavior: "instant" });
+            }
           }
         }
 
+        const aboutBtn = document.getElementById("aboutBtn");
+        const aboutModal = document.getElementById("aboutModal");
+        const aboutModalClose = document.getElementById("modalClose");
         const contactBtn = document.getElementById("contactBtn");
         const modal = document.getElementById("contactModal");
         const modalClose = document.getElementById("contactModalClose");
         const langBtn = document.getElementById("langBtn");
         const langPopover = document.getElementById("langPopover");
+
+        if (langPopover && langPopover.parentElement !== document.body) {
+          document.body.appendChild(langPopover);
+        }
+
         const langOptions = document.querySelectorAll("[data-select-lang]");
+        const mobileFab = document.getElementById("mobileFab");
+        const fabToggle = document.getElementById("fabToggle");
+        const fabActions = document.getElementById("fabActions");
+        const fabBackdrop = document.getElementById("fabBackdrop");
+        const fabLanguageSlot = document.getElementById("fabLanguageSlot");
+        const langPicker = document.querySelector(".lang-picker");
+        const desktopMenu = document.querySelector(".menu-circles");
+
+        let fabMenuScrollLocked = false;
+        let fabOpenedAt = 0;
+
+        function closePopover() {
+          if (!langPopover || !langBtn) return;
+          langPopover.classList.remove("open");
+          langBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function closeFabMenu() {
+          if (!mobileFab) return;
+          mobileFab.classList.remove("is-open");
+          fabToggle?.setAttribute("aria-expanded", "false");
+          fabActions?.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("fab-menu-open");
+          document.documentElement.classList.remove("fab-menu-open");
+
+          if (fabMenuScrollLocked) {
+            fabMenuScrollLocked = false;
+            unlockScroll();
+          }
+          closePopover();
+        }
+
+        function openFabMenu() {
+          if (!mobileFab) return;
+          fabOpenedAt = Date.now();
+          mobileFab.classList.add("is-open");
+          fabToggle?.setAttribute("aria-expanded", "true");
+          fabActions?.setAttribute("aria-hidden", "false");
+          document.body.classList.add("fab-menu-open");
+          document.documentElement.classList.add("fab-menu-open");
+
+          if (!fabMenuScrollLocked) {
+            fabMenuScrollLocked = true;
+            lockScroll();
+          }
+        }
+
+        let modalScrollLocked = false;
+        let modalSwitchTimer = null;
+
+        function openExclusiveModal(targetModal) {
+          if (!targetModal) return;
+
+          const currentlyOpen = [aboutModal, modal].find((item) => item?.classList.contains("open")) || null;
+          const otherModal = targetModal === aboutModal ? modal : aboutModal;
+
+          if (targetModal.classList.contains("open") && !otherModal?.classList.contains("open")) {
+            return;
+          }
+
+          if (modalSwitchTimer !== null) {
+            clearTimeout(modalSwitchTimer);
+            modalSwitchTimer = null;
+          }
+
+          aboutModal?.classList.remove("open");
+          modal?.classList.remove("open");
+          closePopover();
+          closeFabMenu();
+
+          if (!modalScrollLocked) {
+            lockScroll();
+            modalScrollLocked = true;
+          }
+
+          const showTarget = () => {
+            targetModal.classList.add("open");
+            modalSwitchTimer = null;
+          };
+
+          if (currentlyOpen && currentlyOpen !== targetModal) {
+            modalSwitchTimer = window.setTimeout(showTarget, 370);
+          } else {
+            showTarget();
+          }
+        }
+
+        function closeExclusiveModals() {
+          if (modalSwitchTimer !== null) {
+            clearTimeout(modalSwitchTimer);
+            modalSwitchTimer = null;
+          }
+
+          aboutModal?.classList.remove("open");
+          modal?.classList.remove("open");
+
+          if (modalScrollLocked) {
+            modalScrollLocked = false;
+            unlockScroll();
+          }
+        }
+
+        function placeLanguagePicker() {
+          if (!langPicker || !desktopMenu || !fabLanguageSlot) return;
+
+          if (window.matchMedia("(max-width: 640px)").matches) {
+            if (langPicker.parentElement !== fabLanguageSlot) {
+              fabLanguageSlot.appendChild(langPicker);
+            }
+          } else if (langPicker.parentElement !== desktopMenu) {
+            closeFabMenu();
+            desktopMenu.insertBefore(langPicker, desktopMenu.firstChild);
+          }
+        }
+
+        placeLanguagePicker();
+        window.addEventListener("resize", placeLanguagePicker);
+
+        fabToggle?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (mobileFab?.classList.contains("is-open")) {
+            closeFabMenu();
+          } else {
+            openFabMenu();
+          }
+        });
+
+        fabBackdrop?.addEventListener("click", closeFabMenu);
+
+        document.getElementById("fabContact")?.addEventListener("click", () => {
+          closeFabMenu();
+          contactBtn?.click();
+        });
+
+        document.getElementById("fabAbout")?.addEventListener("click", () => {
+          closeFabMenu();
+          aboutBtn?.click();
+        });
+
         const langGateModal = document.getElementById("langGateModal");
         const langGateButtons = document.querySelectorAll("[data-gate-lang]");
 
@@ -582,7 +804,9 @@ const totalColor = statuses.active?.color || "#e87a6a";
 
           const belowTop = btn.bottom + 10;
           const aboveTop = btn.top - popH - 10;
-          const placeAbove = belowTop + popH > vh - gap && aboveTop >= gap;
+          const placeAbove = window.innerWidth <= 640
+            ? aboveTop >= gap
+            : (belowTop + popH > vh - gap && aboveTop >= gap);
 
           const top = placeAbove
             ? Math.max(gap, aboveTop)
@@ -596,21 +820,20 @@ const totalColor = statuses.active?.color || "#e87a6a";
           langPopover.style.setProperty("--arrow-offset", `${arrow.toFixed(1)}px`);
         }
 
-        function closePopover() {
-          if (!langPopover || !langBtn) return;
-          langPopover.classList.remove("open");
-          langBtn.setAttribute("aria-expanded", "false");
-        }
-
         function togglePopover() {
           if (!langPopover || !langBtn) return;
           tapAnim(langBtn);
           const open = !langPopover.classList.contains("open");
           if (open) {
+            if (window.matchMedia("(max-width: 640px)").matches) {
+              closeExclusiveModals();
+            }
+            langPopover.style.position = "fixed";
+            langPopover.style.zIndex = "3000";
             langPopover.classList.add("open");
+            langBtn.setAttribute("aria-expanded", "true");
             positionPopover();
             requestAnimationFrame(positionPopover);
-            langBtn.setAttribute("aria-expanded", "true");
           } else {
             closePopover();
           }
@@ -622,7 +845,12 @@ const totalColor = statuses.active?.color || "#e87a6a";
             writeSavedLang(currentLang);
           }
           document.documentElement.lang = currentLang;
-          document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+          document.documentElement.dir = "rtl";
+
+          const brandSloganImage = document.getElementById("brandSloganImage");
+          if (brandSloganImage) {
+            brandSloganImage.src = `/icons/logoname${currentLang}.svg?v=20261207`;
+          }
 
           const titleEl = document.getElementById("pageTitle");
           if (titleEl) {
@@ -650,7 +878,17 @@ const totalColor = statuses.active?.color || "#e87a6a";
             opt.classList.toggle("active", opt.getAttribute("data-select-lang") === currentLang);
           });
 
-          [langBtn, contactBtn].forEach((btn) => {
+          [
+            [document.getElementById("fabContact"), "تماس با ما"],
+            [document.getElementById("fabAbout"), "درباره ما"],
+          ].forEach(([btn, fallback]) => {
+            if (!btn) return;
+            const label = btn.getAttribute(`data-tooltip-${currentLang}`) || btn.getAttribute("data-tooltip-fa") || fallback;
+            btn.setAttribute("aria-label", label);
+            btn.setAttribute("title", label);
+          });
+
+          [langBtn, contactBtn, aboutBtn].forEach((btn) => {
             if (!btn) return;
             const tip = btn.getAttribute(`data-tooltip-${currentLang}`) || btn.getAttribute("data-tooltip-fa");
             if (tip) {
@@ -690,7 +928,10 @@ const totalColor = statuses.active?.color || "#e87a6a";
             tapAnim(opt);
             const chosen = opt.getAttribute("data-select-lang");
             if (VALID_LANGS.includes(chosen)) applyLanguage(chosen, true);
-            setTimeout(closePopover, 110);
+            setTimeout(() => {
+              closePopover();
+              closeFabMenu();
+            }, 110);
           });
         });
 
@@ -709,13 +950,42 @@ const totalColor = statuses.active?.color || "#e87a6a";
           const hoveredDot = document.querySelector(".card-status-dot:hover");
           if (hoveredDot) updateStatusDotTooltipShift(hoveredDot);
         });
+
         document.addEventListener("click", (e) => {
           if (langPopover?.classList.contains("open") && !langPopover.contains(e.target) && !langBtn?.contains(e.target)) {
             closePopover();
           }
+
+          if (
+            mobileFab?.classList.contains("is-open") &&
+            !mobileFab.contains(e.target) &&
+            !langPopover?.contains(e.target)
+          ) {
+            closeFabMenu();
+          }
         });
+
+        function closeFabOnScrollIntent(e) {
+          if (!mobileFab?.classList.contains("is-open")) return;
+          if (Date.now() - fabOpenedAt < 180) return;
+          if (mobileFab.contains(e.target) || langPopover?.contains(e.target)) return;
+          closeFabMenu();
+        }
+
+        document.addEventListener("wheel", closeFabOnScrollIntent, { passive: true });
+        document.addEventListener("touchmove", closeFabOnScrollIntent, { passive: true });
+
+        window.addEventListener("scroll", () => {
+          if (Date.now() - fabOpenedAt < 180) return;
+          if (mobileFab?.classList.contains("is-open")) closeFabMenu();
+        }, { passive: true, capture: true });
+
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closePopover();
+          if (e.key === "Escape") {
+            closePopover();
+            closeFabMenu();
+            closeExclusiveModals();
+          }
         });
 
         applyLanguage(currentLang, hasSavedLang);
@@ -724,9 +994,21 @@ const totalColor = statuses.active?.color || "#e87a6a";
           openLangGate();
         }
 
-        contactBtn?.addEventListener("click", () => { closePopover(); modal?.classList.add("open"); lockScroll(); });
-        modalClose?.addEventListener("click", () => { modal?.classList.remove("open"); unlockScroll(); });
-        modal?.addEventListener("click", (e) => { if (e.target === modal) { modal.classList.remove("open"); unlockScroll(); } });
+        aboutBtn?.addEventListener("click", () => {
+          openExclusiveModal(aboutModal);
+        });
+        aboutModalClose?.addEventListener("click", closeExclusiveModals);
+        aboutModal?.addEventListener("click", (e) => {
+          if (e.target === aboutModal) closeExclusiveModals();
+        });
+
+        contactBtn?.addEventListener("click", () => {
+          openExclusiveModal(modal);
+        });
+        modalClose?.addEventListener("click", closeExclusiveModals);
+        modal?.addEventListener("click", (e) => {
+          if (e.target === modal) closeExclusiveModals();
+        });
       })();
     </script>
   </body>
