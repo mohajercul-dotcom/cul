@@ -14,6 +14,7 @@ export const homeMeta = {
     title: "مهاجر",
     description: "گروه فرهنگی مهاجر — مجموعه پروژه‌های مستقل در حوزه علوم و معارف اسلامی",
     projectsLabel: "پروژه‌ها و ایده‌ها · PROJECTS & IDEAS",
+    aboutTooltip: "درباره ما",
     contactTooltip: "تماس با ما",
     langTooltip: "انتخاب زبان",
     ideasCard: {
@@ -53,6 +54,7 @@ export const homeMeta = {
     title: "مهاجر",
     description: "مجموعة مهاجر الثقافية — مجموعة مشاريع مستقلة في مجال العلوم والمعارف الإسلامية",
     projectsLabel: "المشاريع والأفكار · PROJECTS & IDEAS",
+    aboutTooltip: "عن المجموعة",
     contactTooltip: "تواصل معنا",
     langTooltip: "اختر اللغة",
     ideasCard: {
@@ -92,6 +94,7 @@ export const homeMeta = {
     title: "Mohajer",
     description: "Mohajer Cultural Group — Independent projects in Islamic knowledge and culture",
     projectsLabel: "PROJECTS & IDEAS",
+    aboutTooltip: "About Us",
     contactTooltip: "Contact Us",
     langTooltip: "Select Language",
     ideasCard: {
@@ -131,6 +134,7 @@ export const homeMeta = {
     title: "مہاجر",
     description: "مہاجر ثقافتی گروپ — اسلامی علوم و معارف کے شعبے میں آزاد منصوبے",
     projectsLabel: "منصوبے اور خیالات · PROJECTS & IDEAS",
+    aboutTooltip: "ہمارے بارے میں",
     contactTooltip: "رابطہ کریں",
     langTooltip: "زبان منتخب کریں",
     ideasCard: {
@@ -163,7 +167,7 @@ export const homeMeta = {
       badge: "مہاجر",
       title: "انتخاب زبان · اختر اللغة · Select Language · زبان منتخب کریں",
       desc: "ویب سائٹ دیکھنے کے لیے براہ کرم اپنی مطلوبہ زبان منتخب کریں۔",
-      subDesc: "لطفاً زبان را انتخاب کنید · يرجى اختيار اللغة · Please choose your language",
+      subDesc: "لطفاً زبان را انتخاب کنید · يرجى اختيار اللغة · براہ کرم اپنی زبان منتخب کریں",
     },
   },
 } as const;
